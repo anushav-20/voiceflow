@@ -33,7 +33,7 @@ Speech comes from **ElevenLabs** (text-to-speech and speech-to-text) and languag
 - [Screenshots](#screenshots)
 - [Features](#features)
 - [Backend API](#backend-api)
-- [How it works (diagrams)](#how-it-works)
+- [How it works](#how-it-works)
 - [Quick start](#quick-start)
 - [Scripts](#scripts)
 - [Project structure](#project-structure)
