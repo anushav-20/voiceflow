@@ -1,0 +1,14 @@
+apiVersion: batch/v1
+kind: Job
+metadata: { name: voiceflow-migrate, namespace: voiceflow }
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: ghcr.io/anushav-20/voiceflow-api:latest
+          command: ["python", "-m", "app.migrate"]
+          envFrom: [{ configMapRef: { name: voiceflow-config } }, { secretRef: { name: voiceflow-secrets } }]

@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: voiceflow-worker, namespace: voiceflow }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: voiceflow-worker } }
+  template:
+    metadata: { labels: { app: voiceflow-worker } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: worker
+          image: ghcr.io/anushav-20/voiceflow-api:latest
+          command: ["celery", "-A", "worker.celery_app.celery", "worker", "-l", "info", "-Q", "voiceflow", "-c", "4"]
+          envFrom: [{ configMapRef: { name: voiceflow-config } }, { secretRef: { name: voiceflow-secrets } }]
+          resources: { requests: { cpu: 200m, memory: 256Mi }, limits: { cpu: "1", memory: 512Mi } }
+---
+# Exactly one beat scheduler (it triggers the stale-call reaper and Stripe usage reporting).
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: voiceflow-beat, namespace: voiceflow }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: voiceflow-beat } }
+  template:
+    metadata: { labels: { app: voiceflow-beat } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: beat
+          image: ghcr.io/anushav-20/voiceflow-api:latest
+          command: ["celery", "-A", "worker.celery_app.celery", "beat", "-l", "info"]
+          envFrom: [{ configMapRef: { name: voiceflow-config } }, { secretRef: { name: voiceflow-secrets } }]
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { memory: 256Mi } }

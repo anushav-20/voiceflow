@@ -1,0 +1,21 @@
+# AWS Load Balancer Controller (ALB). WebSockets work over ALB; raise the idle timeout above the
+# 300 s server-side idle limit so the app, not the load balancer, decides when a call is idle.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: voiceflow
+  namespace: voiceflow
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:000000000000:certificate/replace-me
+    alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=350
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+spec:
+  rules:
+    - host: api.voiceflow.example.com
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: voiceflow-api, port: { number: 80 } } } }] }
+    - host: app.voiceflow.example.com
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: voiceflow-web, port: { number: 80 } } } }] }

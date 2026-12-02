@@ -1,0 +1,23 @@
+groups:
+  - name: voiceflow
+    rules:
+      - alert: ProviderErrorRateHigh
+        expr: sum by (provider) (rate(vf_provider_calls_total{outcome="error"}[5m])) / sum by (provider) (rate(vf_provider_calls_total[5m])) > 0.05
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "{{ $labels.provider }} error rate above 5% for 5 minutes" }
+      - alert: CircuitBreakerOpen
+        expr: vf_circuit_breaker_open == 1
+        for: 1m
+        labels: { severity: page }
+        annotations: { summary: "Circuit open for {{ $labels.provider }}: calls are failing fast" }
+      - alert: VoiceTurnLatencyHigh
+        expr: histogram_quantile(0.95, sum by (le) (rate(vf_turn_seconds_bucket{stage="total"}[5m]))) > 2.5
+        for: 10m
+        labels: { severity: ticket }
+        annotations: { summary: "p95 voice turn latency above 2.5 s" }
+      - alert: ApiServerErrors
+        expr: sum(rate(vf_http_requests_total{status=~"5.."}[5m])) / sum(rate(vf_http_requests_total[5m])) > 0.02
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "More than 2% of API requests are failing with 5xx" }

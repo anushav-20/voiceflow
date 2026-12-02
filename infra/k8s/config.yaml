@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: voiceflow-config, namespace: voiceflow }
+data:
+  ENV: production
+  AUTO_CREATE_TABLES: "false"
+  REDIS_URL: redis://voiceflow-redis.cache.amazonaws.com:6379/0   # ElastiCache endpoint
+  S3_BUCKET: voiceflow-transcripts-prod
+  S3_REGION: us-east-1
+  APP_URL: https://app.voiceflow.example.com
+  CORS_ORIGINS: '["https://app.voiceflow.example.com"]'
+  MAX_CONCURRENT_CONVERSATIONS: "200"
+---
+# TEMPLATE ONLY: create the real secret out-of-band (External Secrets / Secrets Manager / sealed-secrets).
+# kubectl -n voiceflow create secret generic voiceflow-secrets --from-literal=JWT_SECRET=$(openssl rand -hex 32) ...
+apiVersion: v1
+kind: Secret
+metadata: { name: voiceflow-secrets, namespace: voiceflow }
+type: Opaque
+stringData:
+  DATABASE_URL: postgresql+asyncpg://voiceflow:CHANGE_ME@voiceflow-db.rds.amazonaws.com:5432/voiceflow
+  JWT_SECRET: CHANGE_ME_64_HEX_CHARS
+  ENCRYPTION_KEY: CHANGE_ME_FERNET_KEY
+  ELEVENLABS_API_KEY: ""
+  OPENAI_API_KEY: ""
+  STRIPE_SECRET_KEY: ""
+  STRIPE_WEBHOOK_SECRET: ""
+  METRICS_TOKEN: CHANGE_ME
